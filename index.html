@@ -24,7 +24,35 @@ td:first-child{text-align:left;font-family:inherit}tfoot td{font-weight:700;bord
 .note{background:rgba(255,255,255,.07);border-radius:12px;padding:14px 16px;color:var(--muted);font-size:14px;margin-top:14px}.note b{color:#fff}
 button{background:#fff;color:#111;border:0;border-radius:999px;padding:8px 16px;font-weight:600;cursor:pointer;font-family:inherit}
 @media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr!important}}
-@media(max-width:640px){.big{font-size:36px}.tablewrap{overflow-x:auto}table{min-width:820px}}
+html,body{overflow-x:hidden;max-width:100%}
+img,svg{max-width:100%}
+.grow,.legend,.card,.kpi{min-width:0}
+.row .muted{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend div{gap:10px}.legend div>span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.legend div>span:last-child{white-space:nowrap;text-align:right}
+@media(max-width:640px){
+ .wrap{padding:18px 12px 40px}h1{font-size:30px}.card{padding:16px;border-radius:16px}
+ .big{font-size:34px}.grid2{gap:10px}.grid2 .card{padding:14px!important}
+ .grid2 .card div[style]{font-size:20px!important;white-space:nowrap}
+ .kpis{gap:10px}.kpi{padding:14px}.kpi .v{font-size:20px;white-space:nowrap}.kpi p{font-size:12px}
+ .row{gap:10px}.logo{width:34px;height:34px}.right{font-size:13px;white-space:nowrap}.right .small{font-size:11px}
+ .donut{flex-direction:column;align-items:center;gap:14px}
+ .donut svg{width:210px;height:210px;flex:none}
+ .legend{width:100%;min-width:0;flex:none}
+ .legend div{font-size:13px}
+ .gl{grid-template-columns:82px 1fr 92px;gap:8px;font-size:13px}
+ /* Posiciones como tarjetas: sin scroll horizontal ni encimados */
+ .tablewrap{overflow:visible;padding:8px 16px}
+ table,tbody,tfoot,tr,td{display:block;width:100%;min-width:0}
+ thead{display:none}
+ tbody tr,tfoot tr{padding:14px 0;border-bottom:1px solid var(--line)}
+ tfoot tr{border-bottom:0;border-top:2px solid var(--line)}
+ td{border:0;padding:4px 0;text-align:right;white-space:normal}
+ td:first-child{text-align:left;padding-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ td:first-child .bar{max-width:none!important}
+ td[data-l]{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+ td[data-l]:before{content:attr(data-l);font-family:"IBM Plex Sans",sans-serif;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+ td[data-l] .small{display:inline;margin-left:8px}
+}
 </style></head><body><div class="wrap">
 <h1>Portafolio</h1><p class="sub">Resumen consolidado · Dólares (USD) · <span id="updated">actualizando…</span> <button onclick="load(true)">Actualizar</button></p>
 
@@ -104,10 +132,10 @@ function render(){
  const ura=rows.find(r=>r.t==="URA"),meta=rows.find(r=>r.t==="META"),qqqm=rows.find(r=>r.t==="QQQM");
  $("note").innerHTML=`<b>El arrastre está concentrado:</b> URA (${sgn(ura.gain)}) y ORCL (${sgn(orcl.gain)}) explican ${fmt(Math.abs(ura.gain+orcl.gain))} de la pérdida. En verde: META (${sgn(meta.gain)}, ${pct(meta.gain/meta.c*100)}) y QQQM (${sgn(qqqm.gain)}, ${pct(qqqm.gain/qqqm.c*100)}). ORCL consolidado va ${sgn(orcl.gain)} (${pct(orcl.gain/orcl.c*100)}).`;
  $("tbody").innerHTML=byVal.map(r=>`<tr><td><img class="logo" style="width:30px;height:30px;vertical-align:middle" src="${r.logo}"> <b style="color:${r.col}">${r.t}</b> <span class="muted small">${r.n}</span><div class="bar" style="max-width:180px"><i style="width:100%;background:${r.col}"></i></div></td>
- <td>${r.q.toFixed(4)}</td><td>${fmt(r.price)}</td><td>${fmt(r.value)}</td><td>${r.share.toFixed(2)}%</td><td>${fmt(r.c)}</td>
- <td class="${cls(r.gain)}">${sgn(r.gain)}<div class="muted small">${pct(r.gain/r.c*100)}</div></td>
- <td class="${cls(r.day)}">${sgn(r.day)}<div class="muted small">${pct(r.dayPct)}</div></td></tr>`).join("");
- $("tfoot").innerHTML=`<tr><td>Total (sin efectivo)</td><td>—</td><td>—</td><td>${fmt(invested)}</td><td>${(invested/total*100).toFixed(2)}%</td><td>${fmt(cost)}</td><td class="${cls(gain)}">${sgn(gain)}<div class="muted small">${pct(gain/cost*100)}</div></td><td class="${cls(day)}">${sgn(day)}</td></tr>`;
+ <td data-l="Cantidad">${r.q.toFixed(4)}</td><td data-l="Precio">${fmt(r.price)}</td><td data-l="Valor">${fmt(r.value)}</td><td data-l="% del total">${r.share.toFixed(2)}%</td><td data-l="Costo">${fmt(r.c)}</td>
+ <td data-l="Ganancia" class="${cls(r.gain)}"><span>${sgn(r.gain)}<div class="muted small">${pct(r.gain/r.c*100)}</div></span></td>
+ <td data-l="Cambio del día" class="${cls(r.day)}"><span>${sgn(r.day)}<div class="muted small">${pct(r.dayPct)}</div></span></td></tr>`).join("");
+ $("tfoot").innerHTML=`<tr><td>Total (sin efectivo)</td><td data-l="Valor">${fmt(invested)}</td><td data-l="% del total">${(invested/total*100).toFixed(2)}%</td><td data-l="Costo">${fmt(cost)}</td><td data-l="Ganancia" class="${cls(gain)}"><span>${sgn(gain)}<div class="muted small">${pct(gain/cost*100)}</div></span></td><td data-l="Cambio del día" class="${cls(day)}">${sgn(day)}</td></tr>`;
  if(updated){const d=new Date(updated);const s=d.toLocaleString("es-MX",{timeZone:"America/Mexico_City",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
   $("updated").textContent="actualizado "+s+" CDMX";$("when").textContent="● "+s;}
 }
