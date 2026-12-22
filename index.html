@@ -75,7 +75,7 @@ img,svg{max-width:100%}
 <div class="card"><h3>Ganancia / pérdida acumulada por posición</h3><div id="gl"></div><div class="note" id="note"></div></div></div>
 
 <h2 style="margin:30px 0 12px">Posiciones</h2>
-<div class="card tablewrap"><table><thead><tr><th>Símbolo</th><th>Cantidad</th><th>Precio</th><th>Valor</th><th>% del total</th><th>Costo</th><th>Ganancia $ / %</th><th>Cambio del día</th></tr></thead>
+<div class="card tablewrap"><table><thead><tr><th>Símbolo</th><th>Cantidad</th><th>Precio</th><th>Precio promedio</th><th>Valor</th><th>% del total</th><th>Costo</th><th>Ganancia $ / %</th><th>Cambio del día</th></tr></thead>
 <tbody id="tbody"></tbody><tfoot id="tfoot"></tfoot></table></div>
 <p class="muted small">Precios de Yahoo Finance, actualización automática cada ~5 minutos. Cantidades y costos al 21 de diciembre de 2026.</p>
 </div>
@@ -115,24 +115,24 @@ function render(){
  $("k-day-p").textContent=day?`ORCL aporta ${sgn(orcl.day)}, el ${Math.abs(orcl.day/day*100).toFixed(0)}% del movimiento de hoy.`:"";
  $("k-gain").innerHTML=`<span class="${cls(gain)}">${sgn(gain)}</span>`;$("k-gain-p").textContent=`${pct(gain/cost*100)} sobre un costo total de ${fmt(cost)}.`;
  $("k-cash").textContent=fmt(CASH);$("k-cash-p").textContent=`${(CASH/total*100).toFixed(2)}% del valor total, listo para comprar.`;
- $("top").innerHTML=byVal.slice(0,4).map(r=>`<div class="row"><img class="logo" src="${r.logo}" alt=""><div class="grow"><b style="color:${r.col}">${r.t}</b><div class="muted small">${r.n}</div><div class="bar"><i style="width:${r.share}%;background:${r.col}"></i></div></div><div class="right"><b>${fmt(r.value)}</b><div class="small ${cls(r.day)}">${sgn(r.day)} hoy · ${r.share.toFixed(2)}%</div></div></div>`).join("");
+ $("top").innerHTML=byVal.slice(0,4).map(r=>`<div class="row"><img class="logo" src="${r.logo}" alt=""><div class="grow"><b style="color:${r.col}">${r.t}</b><div class="muted small">${r.n} · prom. ${fmt(r.c/r.q)}</div><div class="bar"><i style="width:${r.share}%;background:${r.col}"></i></div></div><div class="right"><b>${fmt(r.value)}</b><div class="small ${cls(r.day)}">${sgn(r.day)} hoy · ${r.share.toFixed(2)}%</div></div></div>`).join("");
  $("dist-sub").textContent=`Porcentaje sobre el valor total (${fmt(total)}), incluyendo el efectivo.`;
  // donut
- const items=[...byVal.map(r=>({t:r.t,n:r.n,v:r.value,col:r.col,logo:r.logo})),{t:"Efectivo",n:"Sin invertir",v:CASH,col:"#c9a227"}].sort((a,b)=>b.v-a.v);
+ const items=[...byVal.map(r=>({t:r.t,n:r.n,v:r.value,col:r.col,logo:r.logo,avg:r.c/r.q})),{t:"Efectivo",n:"Sin invertir",v:CASH,col:"#c9a227"}].sort((a,b)=>b.v-a.v);
  let a=-Math.PI/2;const cx=105,cy=105,R=88,r0=58;let paths="";
  for(const it of items){const f=it.v/total,da=f*2*Math.PI,a2=a+da,large=da>Math.PI?1:0;
   const x1=cx+R*Math.cos(a),y1=cy+R*Math.sin(a),x2=cx+R*Math.cos(a2),y2=cy+R*Math.sin(a2);
   const x3=cx+r0*Math.cos(a2),y3=cy+r0*Math.sin(a2),x4=cx+r0*Math.cos(a),y4=cy+r0*Math.sin(a);
   paths+=`<path d="M${x1} ${y1} A${R} ${R} 0 ${large} 1 ${x2} ${y2} L${x3} ${y3} A${r0} ${r0} 0 ${large} 0 ${x4} ${y4} Z" fill="${it.col}"/>`;a=a2;}
  $("donut").innerHTML=paths+`<text x="105" y="102" text-anchor="middle" fill="#fff" font-size="24" font-weight="700">$${Math.round(total).toLocaleString("en-US")}</text><text x="105" y="124" text-anchor="middle" fill="rgba(255,255,255,.62)" font-size="13">valor total</text>`;
- $("legend").innerHTML=items.map(it=>`<div><span>${it.logo?`<img class="logo" style="width:24px;height:24px;border-radius:7px;vertical-align:middle" src="${it.logo}"> `:"$ "}<b style="color:${it.col}">${it.t}</b> <span class="muted">${it.n}</span></span><span><b>${(it.v/total*100).toFixed(2)}%</b> <span class="muted">${fmt(it.v)}</span></span></div>`).join("");
+ $("legend").innerHTML=items.map(it=>`<div><span>${it.logo?`<img class="logo" style="width:24px;height:24px;border-radius:7px;vertical-align:middle" src="${it.logo}"> `:"$ "}<b style="color:${it.col}">${it.t}</b> <span class="muted">${it.n}</span></span><span style="text-align:right"><b>${(it.v/total*100).toFixed(2)}%</b> <span class="muted">${fmt(it.v)}</span>${it.avg?` <span class="muted">prom. ${fmt(it.avg)}</span>`:""}</span></div>`).join("");
  const gl=[...rows].sort((a,b)=>b.gain-a.gain),mx=Math.max(...gl.map(r=>Math.abs(r.gain)));
  $("gl").innerHTML=gl.map(r=>{const w=Math.abs(r.gain)/mx*50;const left=r.gain>=0?50:50-w;
   return `<div class="gl"><span><img class="logo" style="width:24px;height:24px;border-radius:7px;vertical-align:middle" src="${r.logo}"> <b>${r.t}</b></span><span class="track"><span class="fill" style="left:${left}%;width:${w}%;background:${r.gain>=0?"#30d158":"#ff6961"}"></span></span><span class="right ${cls(r.gain)}">${sgn(r.gain)}</span></div>`}).join("");
  const ura=rows.find(r=>r.t==="URA"),meta=rows.find(r=>r.t==="META"),qqqm=rows.find(r=>r.t==="QQQM");
  $("note").innerHTML=`<b>El arrastre está concentrado:</b> URA (${sgn(ura.gain)}) y ORCL (${sgn(orcl.gain)}) explican ${fmt(Math.abs(ura.gain+orcl.gain))} de la pérdida. En verde: META (${sgn(meta.gain)}, ${pct(meta.gain/meta.c*100)}) y QQQM (${sgn(qqqm.gain)}, ${pct(qqqm.gain/qqqm.c*100)}). ORCL consolidado va ${sgn(orcl.gain)} (${pct(orcl.gain/orcl.c*100)}).`;
  $("tbody").innerHTML=byVal.map(r=>`<tr><td><img class="logo" style="width:30px;height:30px;vertical-align:middle" src="${r.logo}"> <b style="color:${r.col}">${r.t}</b> <span class="muted small">${r.n}</span><div class="bar" style="max-width:180px"><i style="width:100%;background:${r.col}"></i></div></td>
- <td data-l="Cantidad">${r.q.toFixed(4)}</td><td data-l="Precio">${fmt(r.price)}</td><td data-l="Valor">${fmt(r.value)}</td><td data-l="% del total">${r.share.toFixed(2)}%</td><td data-l="Costo">${fmt(r.c)}</td>
+ <td data-l="Cantidad">${r.q.toFixed(4)}</td><td data-l="Precio">${fmt(r.price)}</td><td data-l="Promedio">${fmt(r.c/r.q)}</td><td data-l="Valor">${fmt(r.value)}</td><td data-l="% del total">${r.share.toFixed(2)}%</td><td data-l="Costo">${fmt(r.c)}</td>
  <td data-l="Ganancia" class="${cls(r.gain)}"><span>${sgn(r.gain)}<div class="muted small">${pct(r.gain/r.c*100)}</div></span></td>
  <td data-l="Cambio del día" class="${cls(r.day)}"><span>${sgn(r.day)}<div class="muted small">${pct(r.dayPct)}</div></span></td></tr>`).join("");
  $("tfoot").innerHTML=`<tr><td>Total (sin efectivo)</td><td data-l="Valor">${fmt(invested)}</td><td data-l="% del total">${(invested/total*100).toFixed(2)}%</td><td data-l="Costo">${fmt(cost)}</td><td data-l="Ganancia" class="${cls(gain)}"><span>${sgn(gain)}<div class="muted small">${pct(gain/cost*100)}</div></span></td><td data-l="Cambio del día" class="${cls(day)}">${sgn(day)}</td></tr>`;
