@@ -54,11 +54,9 @@ img,svg{max-width:100%}
  td[data-l] .small{display:inline;margin-left:8px}
 }
 /* Vista widget grande (como la de Victor) */
-.widget-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 12px}
-.widget-bar span{color:var(--muted);font-weight:600}
 .chip{background:transparent;color:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 18px;font-weight:600;cursor:pointer;font-family:inherit}
 .chip[aria-pressed="true"]{background:#fff;color:#111;border-color:#fff}
-.widget-card{background:#2c2c2e;border:1px solid rgba(255,255,255,.18);border-radius:28px;padding:22px;max-width:640px;box-shadow:0 14px 36px rgba(0,0,0,.45);margin:0 0 16px}
+.widget-card{margin-top:18px;background:#2c2c2e;border:1px solid rgba(255,255,255,.18);border-radius:28px;padding:22px;max-width:640px;box-shadow:0 14px 36px rgba(0,0,0,.45);margin:0 0 16px}
 .w-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .w-head .w-title{letter-spacing:.14em;font-size:13px;font-weight:700;color:rgba(255,255,255,.72)}
 .w-head .w-time{color:rgba(255,255,255,.72);font-size:14px;display:flex;align-items:center;gap:7px}
@@ -134,12 +132,6 @@ img,svg{max-width:100%}
 </style></head><body><div class="wrap">
 <h1>Portafolio</h1><p class="sub">Resumen consolidado · Dólares (USD) · <span id="updated">actualizando…</span> <button onclick="load(true)">Actualizar</button></p>
 
-<div class="widget-bar" role="group" aria-label="Tamaño del widget">
-<span>Widget:</span>
-<button type="button" class="chip w-size" data-size="chico" aria-pressed="false">Chico</button>
-<button type="button" class="chip w-size" data-size="mediano" aria-pressed="false">Mediano</button>
-<button type="button" class="chip w-size" data-size="grande" aria-pressed="true">Grande</button>
-</div>
 <div class="widget-card" id="widget-card" aria-label="Vista widget del portafolio"></div>
 
 <div class="kpis">
@@ -177,7 +169,6 @@ const sgn=v=>(v>=0?"+":"")+fmt(v).replace("$-","-$");
 const pct=(v,d=2)=>(v>=0?"+":"")+v.toFixed(d)+"%";
 const cls=v=>v>=0?"pos":"neg";
 let prices=null,updated=null;
-let widgetSize="grande";
 const fmt0=v=>(v<0?"-$":"$")+Math.round(Math.abs(v)).toLocaleString("en-US");
 function renderWidget(rows,total,day,gain,cost){
  const when=updated?new Date(updated).toLocaleString("es-MX",{timeZone:"America/Mexico_City",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"corte disponible";
@@ -185,22 +176,14 @@ function renderWidget(rows,total,day,gain,cost){
  let html=`<div class="w-head"><span class="w-title">PORTAFOLIO</span><span class="w-time"><span class="live-dot${prices?" on":""}"></span>${when}</span></div>`
  +`<div class="w-total">${fmt0(total)}</div>`
  +`<div class="w-day ${cls(day)}">${day>=0?"▲":"▼"} ${day>0?"+":""}${fmt0(day)}&nbsp;&nbsp;${pct(dayPct)} <small>hoy</small></div>`;
- if(widgetSize!=="chico"){
   html+=`<div class="w-boxes" style="display:flex;flex-wrap:wrap"><div class="w-box"><label>EFECTIVO</label><div class="w-val">${fmt0(CASH)}</div><p>${(CASH/total*100).toFixed(2)}% del total</p></div>`
   +`<div class="w-box"><label>GANANCIA</label><div class="w-val ${cls(gain)}">${gain>0?"+":""}${fmt0(gain)}</div><p>${pct(gain/cost*100)} sobre costo</p></div></div>`;
- }
- if(widgetSize==="grande"){
   const list=[...rows].sort((a,b)=>b.value-a.value);
   html+=`<div class="w-grid" style="display:flex;flex-wrap:wrap;width:100%">`+list.map(r=>`<div class="w-pos" style="flex:0 0 50%;width:50%;max-width:50%;box-sizing:border-box;overflow:hidden"><div class="r1"><span class="tk" style="color:${r.col}"><img src="${r.logo}" alt="">${r.t}</span><span class="wt">${r.share.toFixed(2)}%</span></div>`
   +`<div class="r2 ${cls(r.day)}">${pct(r.dayPct)} <small>hoy</small></div>`
   +`<div class="r3"><span class="prom">prom. <b>${fmt(r.c/r.q)}</b></span><span class="px">${fmt(r.price)}</span></div></div>`).join("")+`</div>`;
- }
  $("widget-card").innerHTML=html;
 }
-document.querySelectorAll(".w-size").forEach(btn=>btn.addEventListener("click",()=>{
- document.querySelectorAll(".w-size").forEach(b=>b.setAttribute("aria-pressed",b===btn?"true":"false"));
- widgetSize=btn.dataset.size;render();
-}));
 function render(){
  const rows=P.map(p=>{const pr=prices?.[p.t];const price=pr?pr.price:p.snap,prev=pr?pr.prev_close:p.prev;
   return {...p,price,value:p.q*price,gain:p.q*price-p.c,day:p.q*(price-prev),dayPct:prev?(price/prev-1)*100:0}});
