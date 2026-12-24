@@ -81,7 +81,7 @@ img,svg{max-width:100%}
 .w-pos .r3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:3px}
 .w-pos .prom{color:rgba(255,255,255,.68);font-size:15px;white-space:nowrap}
 .w-pos .prom b{color:#fff;font-family:"IBM Plex Mono",monospace}
-.w-pos .px{font-size:25px;font-weight:800;font-family:"IBM Plex Mono",monospace}
+.w-pos .px{font-size:25px;font-weight:800;font-family:"IBM Plex Mono",monospace;color:#30d158}
 @media(max-width:560px){.widget-card{padding:18px}.w-total{font-size:42px}.w-pos .px{font-size:20px}.w-pos .tk{font-size:17px}.w-box .w-val{font-size:22px}.w-grid{column-gap:16px}}
 
 /* Ajuste móvil 24 dic: grid real de 2 columnas sin encimados (~360px) */
@@ -181,7 +181,7 @@ function renderWidget(rows,total,day,gain,cost){
   const list=[...rows].sort((a,b)=>b.value-a.value);
   html+=`<div class="w-grid" style="display:flex;flex-wrap:wrap;width:100%">`+list.map(r=>`<div class="w-pos" style="flex:0 0 50%;width:50%;max-width:50%;box-sizing:border-box;overflow:hidden"><div class="r1"><span class="tk" style="color:${r.col}"><img src="${r.logo}" alt="">${r.t}</span><span class="wt">${r.share.toFixed(2)}%</span></div>`
   +`<div class="r2 ${cls(r.day)}">${pct(r.dayPct)} <small>hoy</small></div>`
-  +`<div class="r3"><span class="prom">prom. <b>${fmt(r.c/r.q)}</b></span><span class="px">${fmt(r.price)}</span></div></div>`).join("")+`</div>`;
+  +`<div class="r3"><span class="prom">prom. <b>${fmt(r.c/r.q)}</b></span><span class="px" style="color:#30d158">${fmt(r.price)}</span></div></div>`).join("")+`</div>`;
  $("widget-card").innerHTML=html;
 }
 function render(){
