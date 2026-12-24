@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Portafolio — resumen</title>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Portafolio — resumen</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#1c1c1e;--card:#2c2c2e;--line:rgba(255,255,255,.12);--muted:rgba(255,255,255,.62);--pos:#30d158;--neg:#ff6961}
@@ -123,6 +123,14 @@ img,svg{max-width:100%}
  .w-box .w-val{font-size:18px}
  .w-grid{column-gap:12px}.w-pos .tk{font-size:14px}.w-pos .px{font-size:17px}
 }
+
+/* Fix 24 dic v2: 2 columnas sin depender de grid (WebView/caché) */
+.w-grid{display:flex!important;flex-wrap:wrap!important;width:100%!important;gap:0!important;column-gap:0!important}
+.w-pos{flex:0 0 50%!important;width:50%!important;max-width:50%!important;box-sizing:border-box!important;overflow:hidden!important;padding-right:12px}
+.w-pos:nth-child(even){padding-right:0;padding-left:12px}
+.w-boxes{display:flex!important;flex-wrap:wrap!important;gap:0!important}
+.w-box{flex:1 1 0!important;min-width:0!important}
+.w-box+.w-box{margin-left:10px}
 </style></head><body><div class="wrap">
 <h1>Portafolio</h1><p class="sub">Resumen consolidado · Dólares (USD) · <span id="updated">actualizando…</span> <button onclick="load(true)">Actualizar</button></p>
 
@@ -178,12 +186,12 @@ function renderWidget(rows,total,day,gain,cost){
  +`<div class="w-total">${fmt0(total)}</div>`
  +`<div class="w-day ${cls(day)}">${day>=0?"▲":"▼"} ${day>0?"+":""}${fmt0(day)}&nbsp;&nbsp;${pct(dayPct)} <small>hoy</small></div>`;
  if(widgetSize!=="chico"){
-  html+=`<div class="w-boxes"><div class="w-box"><label>EFECTIVO</label><div class="w-val">${fmt0(CASH)}</div><p>${(CASH/total*100).toFixed(2)}% del total</p></div>`
+  html+=`<div class="w-boxes" style="display:flex;flex-wrap:wrap"><div class="w-box"><label>EFECTIVO</label><div class="w-val">${fmt0(CASH)}</div><p>${(CASH/total*100).toFixed(2)}% del total</p></div>`
   +`<div class="w-box"><label>GANANCIA</label><div class="w-val ${cls(gain)}">${gain>0?"+":""}${fmt0(gain)}</div><p>${pct(gain/cost*100)} sobre costo</p></div></div>`;
  }
  if(widgetSize==="grande"){
   const list=[...rows].sort((a,b)=>b.value-a.value);
-  html+=`<div class="w-grid">`+list.map(r=>`<div class="w-pos"><div class="r1"><span class="tk" style="color:${r.col}"><img src="${r.logo}" alt="">${r.t}</span><span class="wt">${r.share.toFixed(2)}%</span></div>`
+  html+=`<div class="w-grid" style="display:flex;flex-wrap:wrap;width:100%">`+list.map(r=>`<div class="w-pos" style="flex:0 0 50%;width:50%;max-width:50%;box-sizing:border-box;overflow:hidden"><div class="r1"><span class="tk" style="color:${r.col}"><img src="${r.logo}" alt="">${r.t}</span><span class="wt">${r.share.toFixed(2)}%</span></div>`
   +`<div class="r2 ${cls(r.day)}">${pct(r.dayPct)} <small>hoy</small></div>`
   +`<div class="r3"><span class="prom">prom. <b>${fmt(r.c/r.q)}</b></span><span class="px">${fmt(r.price)}</span></div></div>`).join("")+`</div>`;
  }
